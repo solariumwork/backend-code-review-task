@@ -33,21 +33,37 @@ final class CartManager extends ConnectorFacade
         try {
             $this->connector->set($cart, session_id());
         } catch (Exception $e) {
-            $this->logger->error('Error');
+            $this->logger->error(
+                'Failed to save cart to Redis',
+                [
+                    'cart_uuid' => $cart->getUuid(),
+                    'session_id' => session_id(),
+                    'exception_message' => $e->getMessage(),
+                    'exception_code' => $e->getCode(),
+                    'exception_trace' => $e->getTraceAsString(),
+                ]
+            );
         }
     }
 
     /**
      * @return ?Cart
      */
-    public function getCart()
+    public function getCart(): ?Cart
     {
         try {
             return $this->connector->get(session_id());
         } catch (Exception $e) {
-            $this->logger->error('Error');
+            $this->logger->error(
+                'Failed to get cart from Redis',
+                [
+                    'session_id' => session_id(),
+                    'exception_message' => $e->getMessage(),
+                    'exception_code' => $e->getCode(),
+                    'exception_trace' => $e->getTraceAsString(),
+                ]
+            );
+            return null;
         }
-
-        return new Cart(session_id(), []);
     }
 }
