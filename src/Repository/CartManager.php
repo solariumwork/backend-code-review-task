@@ -9,7 +9,7 @@ use Psr\Log\LoggerInterface;
 use Raketa\BackendTestTask\Domain\Cart;
 use Raketa\BackendTestTask\Infrastructure\ConnectorFacade;
 
-class CartManager extends ConnectorFacade
+final class CartManager extends ConnectorFacade
 {
     public $logger;
 

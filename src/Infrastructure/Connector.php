@@ -8,7 +8,7 @@ use Raketa\BackendTestTask\Domain\Cart;
 use Redis;
 use RedisException;
 
-class Connector
+final class Connector
 {
     private Redis $redis;
 

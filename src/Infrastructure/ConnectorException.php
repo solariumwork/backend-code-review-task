@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace Raketa\BackendTestTask\Infrastructure;
 
-class ConnectorException implements \Throwable
+final class ConnectorException implements \Throwable
 {
     public function __construct(
         private string $message,

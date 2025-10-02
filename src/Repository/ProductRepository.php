@@ -7,7 +7,7 @@ namespace Raketa\BackendTestTask\Repository;
 use Doctrine\DBAL\Connection;
 use Raketa\BackendTestTask\Repository\Entity\Product;
 
-class ProductRepository
+final class ProductRepository
 {
     private Connection $connection;
 
