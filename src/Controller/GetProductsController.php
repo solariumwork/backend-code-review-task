@@ -17,8 +17,7 @@ final readonly class GetProductsController
 
     public function get(RequestInterface $request): ResponseInterface
     {
-        $rawRequest = json_decode($request->getBody()->getContents(), true);
-        $category = $rawRequest['category'] ?? '';
+        $category = $request->getQueryParams()['category'] ?? null;
 
         return JsonResponse::create($this->productsView->toArray($category));
     }
