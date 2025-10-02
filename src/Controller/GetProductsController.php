@@ -17,19 +17,9 @@ final readonly class GetProductsController
 
     public function get(RequestInterface $request): ResponseInterface
     {
-        $response = new JsonResponse();
-
         $rawRequest = json_decode($request->getBody()->getContents(), true);
+        $category = $rawRequest['category'] ?? '';
 
-        $response->getBody()->write(
-            json_encode(
-                $this->productsView->toArray($rawRequest['category']),
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
-            )
-        );
-
-        return $response
-            ->withHeader('Content-Type', 'application/json; charset=utf-8')
-            ->withStatus(200);
+        return JsonResponse::create($this->productsView->toArray($category));
     }
 }

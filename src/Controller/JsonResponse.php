@@ -1,85 +1,19 @@
 <?php
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace Raketa\BackendTestTask\Controller;
 
-use Psr\Http\Message\MessageInterface;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\StreamInterface;
+use Nyholm\Psr7\Response;
 
-/**
- * Класс заглушка
- */
-final class JsonResponse implements ResponseInterface
+final class JsonResponse
 {
-    public function getProtocolVersion(): string
+    public static function create(array|\JsonSerializable $data, int $status = 200, array $headers = []): Response
     {
-        // TODO: Implement getProtocolVersion() method.
-    }
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 
-    public function withProtocolVersion(string $version): MessageInterface
-    {
-        // TODO: Implement withProtocolVersion() method.
-    }
+        $headers = array_merge(['Content-Type' => 'application/json; charset=utf-8'], $headers);
 
-    public function getHeaders(): array
-    {
-        // TODO: Implement getHeaders() method.
-    }
-
-    public function hasHeader(string $name): bool
-    {
-        // TODO: Implement hasHeader() method.
-    }
-
-    public function getHeader(string $name): array
-    {
-        // TODO: Implement getHeader() method.
-    }
-
-    public function getHeaderLine(string $name): string
-    {
-        // TODO: Implement getHeaderLine() method.
-    }
-
-    public function withHeader(string $name, $value): MessageInterface
-    {
-        // TODO: Implement withHeader() method.
-    }
-
-    public function withAddedHeader(string $name, $value): MessageInterface
-    {
-        // TODO: Implement withAddedHeader() method.
-    }
-
-    public function withoutHeader(string $name): MessageInterface
-    {
-        // TODO: Implement withoutHeader() method.
-    }
-
-    public function getBody(): StreamInterface
-    {
-        // TODO: Implement getBody() method.
-    }
-
-    public function withBody(StreamInterface $body): MessageInterface
-    {
-        // TODO: Implement withBody() method.
-    }
-
-    public function getStatusCode(): int
-    {
-        // TODO: Implement getStatusCode() method.
-    }
-
-    public function withStatus(int $code, string $reasonPhrase = ''): ResponseInterface
-    {
-        // TODO: Implement withStatus() method.
-    }
-
-    public function getReasonPhrase(): string
-    {
-        // TODO: Implement getReasonPhrase() method.
+        return new Response($status, $headers, $json);
     }
 }
