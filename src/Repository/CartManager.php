@@ -11,16 +11,17 @@ use Raketa\BackendTestTask\Infrastructure\ConnectorFacade;
 
 final class CartManager extends ConnectorFacade
 {
-    public $logger;
+    public LoggerInterface $logger;
 
-    public function __construct($host, $port, $password)
-    {
+    public function __construct(
+        string $host,
+        string $port,
+        string $password,
+        LoggerInterface $logger
+    ) {
         parent::__construct($host, $port, $password, 1);
         parent::build();
-    }
 
-    public function setLogger(LoggerInterface $logger)
-    {
         $this->logger = $logger;
     }
 
