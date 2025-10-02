@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Raketa\BackendTestTask\Repository;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception;
 use Raketa\BackendTestTask\Repository\Entity\Product;
 
 final class ProductRepository
@@ -16,27 +17,33 @@ final class ProductRepository
         $this->connection = $connection;
     }
 
+    /**
+     * @throws Exception
+     */
     public function getByUuid(string $uuid): Product
     {
-        $row = $this->connection->fetchOne(
-            "SELECT * FROM products WHERE uuid = " . $uuid,
-        );
+        $stmt = $this->connection->prepare('SELECT * FROM products WHERE uuid = :uuid');
+        $stmt->bindValue('uuid', $uuid);
 
-        if (empty($row)) {
-            throw new Exception('Product not found');
+        $row = $stmt->executeQuery()->fetchAssociative();
+        if (!$row) {
+            throw new \RuntimeException('Product not found');
         }
 
         return $this->make($row);
     }
 
+    /**
+     * @return Product[]
+     * @throws Exception
+     */
     public function getByCategory(string $category): array
     {
-        return array_map(
-            static fn (array $row): Product => $this->make($row),
-            $this->connection->fetchAllAssociative(
-                "SELECT id FROM products WHERE is_active = 1 AND category = " . $category,
-            )
-        );
+        $stmt = $this->connection->prepare('SELECT * FROM products WHERE is_active = 1 AND category = :category');
+        $stmt->bindValue('category', $category);
+        $rows = $stmt->executeQuery()->fetchAllAssociative();
+
+        return array_map(fn(array $row): Product => $this->make($row), $rows);
     }
 
     public function make(array $row): Product
@@ -44,12 +51,12 @@ final class ProductRepository
         return new Product(
             $row['id'],
             $row['uuid'],
-            $row['is_active'],
+            (bool) $row['is_active'],
             $row['category'],
             $row['name'],
-            $row['description'],
-            $row['thumbnail'],
-            $row['price'],
+            $row['description'] ?? '',
+            $row['thumbnail'] ?? '',
+            (float) $row['price']
         );
     }
 }
