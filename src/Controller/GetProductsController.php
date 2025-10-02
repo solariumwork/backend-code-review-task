@@ -8,10 +8,10 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Raketa\BackendTestTask\View\ProductsView;
 
-readonly class GetProductsController
+final readonly class GetProductsController
 {
     public function __construct(
-        private ProductsView $productsVew
+        private ProductsView $productsView
     ) {
     }
 
@@ -23,7 +23,7 @@ readonly class GetProductsController
 
         $response->getBody()->write(
             json_encode(
-                $this->productsVew->toArray($rawRequest['category']),
+                $this->productsView->toArray($rawRequest['category']),
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
             )
         );
