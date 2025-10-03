@@ -1,48 +1,77 @@
 <?php
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace Raketa\BackendTestTask\Infrastructure;
 
 use Redis;
 use RedisException;
 
-class ConnectorFacade
+final class ConnectorFacade
 {
-    public string $host;
-    public int $port = 6379;
-    public ?string $password = null;
-    public ?int $dbindex = null;
+    protected ?Connector $connector = null;
 
-    public $connector;
-
-    public function __construct($host, $port, $password, $dbindex)
-    {
-        $this->host = $host;
-        $this->port = $port;
-        $this->password = $password;
-        $this->dbindex = $dbindex;
+    public function __construct(
+        protected readonly string $host,
+        protected readonly int $port,
+        protected readonly ?string $password = null,
+        protected readonly ?int $dbIndex = null
+    ) {
     }
 
-    protected function build(): void
+    /**
+     * @throws ConnectorException
+     */
+    public function build(): Connector
     {
         $redis = new Redis();
 
         try {
-            $isConnected = $redis->isConnected();
-            if (!$isConnected && $redis->ping('Pong')) {
-                $isConnected = $redis->connect(
-                    $this->host,
-                    $this->port,
-                );
-            }
-        } catch (RedisException) {
+            $this->connect($redis);
+            $this->authenticate($redis);
+            $this->selectDatabase($redis);
+            $this->ensureRedisIsAlive($redis);
+
+            return $this->connector = new Connector($redis);
+        } catch (RedisException $e) {
+            throw new ConnectorException('Failed to establish a Redis connection. Please check host, port, and Redis server status.', 0, $e);
+        }
+    }
+
+    private function connect(Redis $redis): void
+    {
+        if (!$redis->connect($this->host, $this->port)) {
+            throw new RedisException('Unable to connect to Redis server. Check host and port.');
+        }
+    }
+
+    private function authenticate(Redis $redis): void
+    {
+        if ($this->password === null) {
+            return;
         }
 
-        if ($isConnected) {
-            $redis->auth($this->password);
-            $redis->select($this->dbindex);
-            $this->connector = new Connector($redis);
+        if (!$redis->auth($this->password)) {
+            throw new RedisException('Redis authentication failed. Please check credentials.');
+        }
+    }
+
+    private function selectDatabase(Redis $redis): void
+    {
+        if ($this->dbIndex === null) {
+            return;
+        }
+
+        if (!$redis->select($this->dbIndex)) {
+            throw new RedisException(sprintf('Unable to select Redis database index %d.', $this->dbIndex));
+        }
+    }
+
+    private function ensureRedisIsAlive(Redis $redis, string $pingMessage = 'ping'): void
+    {
+        $response = $redis->ping($pingMessage);
+        if ($response !== $pingMessage) {
+            throw new RedisException('Redis server did not respond to PING. Ensure the server is running and accessible.');
         }
     }
 }

@@ -8,40 +8,42 @@ use Raketa\BackendTestTask\Domain\Cart;
 use Redis;
 use RedisException;
 
-final class Connector
+final readonly class Connector
 {
-    private Redis $redis;
+    private const DEFAULT_TTL = 86400; // 24 часа
 
-    public function __construct($redis)
-    {
-        return $this->redis = $redis;
+    public function __construct(
+        private Redis $redis
+    ) {
     }
 
     /**
      * @throws ConnectorException
      */
-    public function get(Cart $key)
+    public function get(string $key): ?object
     {
         try {
-            return unserialize($this->redis->get($key));
+            $data = $this->redis->get($key);
+            return $data !== false ? unserialize($data) : null;
         } catch (RedisException $e) {
-            throw new ConnectorException('Connector error', $e->getCode(), $e);
+            throw new ConnectorException('Failed to read from Redis', $e->getCode(), $e);
         }
     }
 
     /**
      * @throws ConnectorException
      */
-    public function set(string $key, Cart $value)
+    public function set(string $key, object $value, ?int $ttlSeconds = null): void
     {
         try {
-            $this->redis->setex($key, 24 * 60 * 60, serialize($value));
-        } catch (RedisException $e) {
-            throw new ConnectorException('Connector error', $e->getCode(), $e);
+            $this->redis->setex($key, $ttlSeconds ?? self::DEFAULT_TTL, serialize($value))
+                ?: throw new ConnectorException('Failed to write to Redis');
+        } catch (\RedisException $e) {
+            throw new ConnectorException('Failed to write to Redis', 0, $e);
         }
     }
 
-    public function has($key): bool
+    public function has(string $key): bool
     {
         return $this->redis->exists($key);
     }

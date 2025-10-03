@@ -4,35 +4,28 @@ declare(strict_types=1);
 
 namespace Raketa\BackendTestTask\Controller;
 
+use Doctrine\DBAL\Exception;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
-use Raketa\BackendTestTask\Domain\CartItem;
-use Raketa\BackendTestTask\Repository\CartManager;
-use Raketa\BackendTestTask\Repository\ProductRepository;
+use Raketa\BackendTestTask\Service\CartManager;
 use Raketa\BackendTestTask\View\CartView;
 use Ramsey\Uuid\Uuid;
 
 final readonly class AddToCartController
 {
     public function __construct(
-        private ProductRepository $productRepository,
         private CartView $cartView,
         private CartManager $cartManager,
     ) {
     }
 
+    /**
+     * @throws Exception
+     */
     public function post(RequestInterface $request): ResponseInterface
     {
         $rawRequest = json_decode($request->getBody()->getContents(), true);
-        $product = $this->productRepository->getByUuid($rawRequest['productUuid']);
-
-        $cart = $this->cartManager->getCart();
-        $cart->addItem(new CartItem(
-            Uuid::uuid4()->toString(),
-            $product->getUuid(),
-            $product->getPrice(),
-            $rawRequest['quantity'],
-        ));
+        $cart = $this->cartManager->addToCart(Uuid::uuid4()->toString(), $rawRequest['quantity']);
 
         return JsonResponse::create([
             'status' => 'success',

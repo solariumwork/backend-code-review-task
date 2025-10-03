@@ -13,24 +13,4 @@ final readonly class CartItem
         public int $quantity,
     ) {
     }
-
-    public function getUuid(): string
-    {
-        return $this->uuid;
-    }
-
-    public function getProductUuid(): string
-    {
-        return $this->productUuid;
-    }
-
-    public function getPrice(): float
-    {
-        return $this->price;
-    }
-
-    public function getQuantity(): int
-    {
-        return $this->quantity;
-    }
 }
